@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- taqweem build: v4 · 2026-12-29 · calendar + gym subscription (12 sessions) -->
+<!-- taqweem build: v5 · 2026-12-29 · calendar + gym subscription (12 sessions) -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1f26">
@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="تقويم">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="./manifest.webmanifest?v=4">
+<link rel="manifest" href="./manifest.webmanifest?v=5">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>تقويم</title>
 <style>
@@ -134,7 +134,7 @@ body {
 .day .num { display: block; }
 .day .line { display: inline-flex; align-items: center; gap: 3px; }
 .day .tick { font-size: 9.5px; line-height: 1; font-weight: 700; color: #fff; }
-.day .tm { display: block; font-size: 9px; font-weight: 400; line-height: 1.15; color: rgba(255, 255, 255, .9); }
+.day .tm { display: block; font-size: 10px; font-weight: 400; line-height: 1.15; color: rgba(255, 255, 255, .92); }
 .day.on { background: var(--green); border-color: transparent; color: #fff; }
 .day.past { background: rgba(15, 143, 95, .13); border-color: rgba(15, 143, 95, .3); color: rgba(237, 243, 244, .62); cursor: default; }
 .day.past .tick { color: rgba(126, 226, 184, .8); }
@@ -267,7 +267,7 @@ body.sheet-open { overflow: hidden; }
 </div>
 <script>
 (function () {
-  var BUILD = 4;
+  var BUILD = 5;
   var KEY = 'taqweem-v1';
   var TOTAL = 12;
   var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
