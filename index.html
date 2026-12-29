@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- taqweem build: v6 · 2026-12-29 · calendar + gym subscription (12 sessions) -->
+<!-- taqweem build: v7 · 2026-12-29 · calendar + gym subscription (12 sessions) -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1f26">
@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="تقويم">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="./manifest.webmanifest?v=6">
+<link rel="manifest" href="./manifest.webmanifest?v=7">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>تقويم</title>
 <style>
@@ -136,10 +136,10 @@ body {
 .day .tick { font-size: 9.5px; line-height: 1; font-weight: 700; color: #fff; }
 .day .tm { display: block; font-size: 10px; font-weight: 400; line-height: 1.15; color: rgba(255, 255, 255, .92); }
 .day.on { background: var(--green); border-color: transparent; color: #fff; }
-.day.past { background: rgba(15, 143, 95, .13); border-color: rgba(15, 143, 95, .3); color: rgba(237, 243, 244, .62); cursor: default; }
+.day.past { background: rgba(15, 143, 95, .13); border-color: rgba(15, 143, 95, .3); color: rgba(237, 243, 244, .62); }
 .day.past .tick { color: rgba(126, 226, 184, .8); }
 .day.past .tm { color: rgba(237, 243, 244, .45); }
-.day.past:active { transform: none; }
+.day.past:active { transform: scale(.94); }
 
 .hint { margin: 2px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--ink-3); text-align: center; }
 .note { margin: 0; min-height: 0; font-size: 12px; line-height: 1.6; color: #f2b6a4; text-align: center; }
@@ -255,7 +255,7 @@ body.sheet-open { overflow: hidden; }
           <label class="sheet-label" for="startInput">أول يوم في الاشتراك</label>
           <input class="sheet-input" id="startInput" type="date" min="2026-12-01" max="2027-12-31">
           <p class="sheet-hint" id="startHint"></p>
-          <p class="sheet-warn" id="startWarn" hidden>لو التاريخ مختلف عن الاشتراك الحالي، هيبدأ اشتراك جديد والقديم هيفضل محفوظ في التقويم.</p>
+          <p class="sheet-warn" id="startWarn" hidden>اشتراك جديد بعدّاد من ١٢. أيام الاشتراك القديم هتفضل في التقويم باهتة، وتقدر تشيلها بدوسة.</p>
           <div class="sheet-actions">
             <button type="button" class="btn save" id="startSave">حفظ</button>
             <button type="button" class="btn cancel" id="startCancel">إلغاء</button>
@@ -267,7 +267,7 @@ body.sheet-open { overflow: hidden; }
 </div>
 <script>
 (function () {
-  var BUILD = 6;
+  var BUILD = 7;
   var KEY = 'taqweem-v1';
   var TOTAL = 12;
   var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -536,11 +536,13 @@ body.sheet-open { overflow: hidden; }
       else label += '، مش متسجلة';
 
       if (past !== null && !on) {
-        var box = document.createElement('div');
+        var box = document.createElement('button');
+        box.type = 'button';
         box.className = cls;
         box.setAttribute('role', 'gridcell');
-        box.setAttribute('aria-label', label);
+        box.setAttribute('aria-label', label + '، دوسة تشيلها');
         fillCell(box, d, true, past ? fmtTime(past) : '');
+        attachDay(box, k);
         daysEl.appendChild(box);
         continue;
       }
@@ -583,18 +585,34 @@ body.sheet-open { overflow: hidden; }
     });
   }
 
-  function toggleDay(k) {
+  function ownerOf(k) {
     var s = activeSub();
-    if (!s) { setNote('حدّد أول يوم في الاشتراك الأول.'); openStartSheet(); return; }
-    if (s.sessions[k] !== undefined) {
-      delete s.sessions[k];
-    } else {
-      if (countOf(s) >= TOTAL) {
-        setNote('خلصت الـ' + ar(TOTAL) + ' حصة. ابدأ اشتراك جديد.');
-        return;
-      }
-      s.sessions[k] = '';
+    if (s && s.sessions[k] !== undefined) return s;
+    for (var i = 0; i < state.subs.length; i++) {
+      if (i === state.active) continue;
+      if (state.subs[i].sessions[k] !== undefined) return state.subs[i];
     }
+    return null;
+  }
+
+  function toggleDay(k) {
+    var owner = ownerOf(k);
+    if (owner) {
+      // any marked day can always be cleared, whichever subscription it came from
+      delete owner.sessions[k];
+      buzz(8);
+      save();
+      renderSub();
+      renderDays();
+      return;
+    }
+    var s = activeSub();
+    if (!s) { setNote('حدّد أول يوم في الاشتراك الأول.'); openStartSheet('edit'); return; }
+    if (countOf(s) >= TOTAL) {
+      setNote('خلصت الـ' + ar(TOTAL) + ' حصة. ابدأ اشتراك جديد.');
+      return;
+    }
+    s.sessions[k] = '';
     buzz(8);
     save();
     renderSub();
@@ -616,10 +634,10 @@ body.sheet-open { overflow: hidden; }
 
   var timeKey = null;
   function openTimeSheet(k) {
-    var s = activeSub();
-    if (!s) { openStartSheet(); return; }
+    if (!activeSub() && !ownerOf(k)) { openStartSheet('edit'); return; }
     timeKey = k;
-    var cur = s.sessions[k] !== undefined ? s.sessions[k] : '';
+    var owner = ownerOf(k);
+    var cur = owner ? owner.sessions[k] : '';
     sheetTitle.textContent = fmtFull(k);
     sheetSub.textContent = cur ? 'الساعة ' + fmtTime(cur) : 'مفيش ساعة متسجلة';
     timeInput.value = cur || '';
@@ -628,19 +646,21 @@ body.sheet-open { overflow: hidden; }
 
   function saveTime() {
     if (!timeKey) return;
-    var s = activeSub();
-    if (!s) return;
     var v = String(timeInput.value || '');
     if (v && !/^[0-9]{2}:[0-9]{2}$/.test(v)) v = '';
-    if (s.sessions[timeKey] === undefined) {
+    var owner = ownerOf(timeKey);
+    if (!owner) {
+      var s = activeSub();
+      if (!s) { closeSheet(); return; }
       if (countOf(s) >= TOTAL) {
         closeSheet();
         setNote('خلصت الـ' + ar(TOTAL) + ' حصة. ابدأ اشتراك جديد.');
         return;
       }
       s.sessions[timeKey] = '';
+      owner = s;
     }
-    s.sessions[timeKey] = v;
+    owner.sessions[timeKey] = v;
     save();
     closeSheet();
     renderSub();
@@ -649,21 +669,23 @@ body.sheet-open { overflow: hidden; }
 
   function clearTime() {
     if (!timeKey) return;
-    var s = activeSub();
-    if (!s || s.sessions[timeKey] === undefined) { closeSheet(); return; }
-    s.sessions[timeKey] = '';
+    var owner = ownerOf(timeKey);
+    if (!owner) { closeSheet(); return; }
+    owner.sessions[timeKey] = '';
     save();
     closeSheet();
     renderSub();
     renderDays();
   }
 
-  function openStartSheet() {
+  var startMode = 'edit';
+  function openStartSheet(mode) {
+    startMode = mode === 'new' ? 'new' : 'edit';
     var s = activeSub();
     startInput.value = s ? s.start : todayKey();
-    startWarn.hidden = !(s && countOf(s) > 0);
+    startWarn.hidden = startMode !== 'new';
     updateStartHint();
-    sheetTitle.textContent = 'بداية الاشتراك';
+    sheetTitle.textContent = startMode === 'new' ? 'اشتراك جديد' : 'بداية الاشتراك';
     sheetSub.textContent = ar(TOTAL) + ' حصة';
     openSheet('start');
   }
@@ -676,12 +698,14 @@ body.sheet-open { overflow: hidden; }
   function saveStart() {
     var v = String(startInput.value || '');
     if (!isDayKey(v)) return;
-    var s = activeSub();
-    if (s && countOf(s) === 0) {
-      s.start = v;
-    } else {
+    if (startMode === 'new') {
       state.subs.push({ start: v, sessions: {} });
       state.active = state.subs.length - 1;
+    } else {
+      // editing the start date never touches the marked days
+      var s = activeSub();
+      if (s) s.start = v;
+      else { state.subs.push({ start: v, sessions: {} }); state.active = state.subs.length - 1; }
     }
     var p = parseMonth(v.slice(0, 7));
     var mk = monthKey(p.y, p.m);
@@ -730,8 +754,8 @@ body.sheet-open { overflow: hidden; }
     renderDays();
   }
 
-  subEdit.addEventListener('click', openStartSheet);
-  subNew.addEventListener('click', openStartSheet);
+  subEdit.addEventListener('click', function () { openStartSheet('edit'); });
+  subNew.addEventListener('click', function () { openStartSheet('new'); });
   sheetBackdrop.addEventListener('click', closeSheet);
   document.getElementById('timeSave').addEventListener('click', saveTime);
   document.getElementById('timeClear').addEventListener('click', clearTime);
