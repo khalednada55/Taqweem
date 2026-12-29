@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- taqweem build: v5 · 2026-12-29 · calendar + gym subscription (12 sessions) -->
+<!-- taqweem build: v6 · 2026-12-29 · calendar + gym subscription (12 sessions) -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1f26">
@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="تقويم">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="./manifest.webmanifest?v=5">
+<link rel="manifest" href="./manifest.webmanifest?v=6">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>تقويم</title>
 <style>
@@ -129,7 +129,7 @@ body {
   transition: background-color .13s ease, border-color .13s ease, transform .08s ease;
 }
 .day:active { transform: scale(.94); }
-.day.pad { visibility: hidden; pointer-events: none; }
+.day.pad { border-style: dashed; border-color: rgba(255, 255, 255, .06); background: transparent; pointer-events: none; }
 .day.today { border-color: rgba(47, 111, 237, .6); }
 .day .num { display: block; }
 .day .line { display: inline-flex; align-items: center; gap: 3px; }
@@ -267,7 +267,7 @@ body.sheet-open { overflow: hidden; }
 </div>
 <script>
 (function () {
-  var BUILD = 5;
+  var BUILD = 6;
   var KEY = 'taqweem-v1';
   var TOTAL = 12;
   var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
