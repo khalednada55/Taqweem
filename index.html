@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- taqweem build: v3 · 2026-12-29 · calendar + gym subscription (12 sessions) -->
+<!-- taqweem build: v4 · 2026-12-29 · calendar + gym subscription (12 sessions) -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1f26">
@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="تقويم">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="./manifest.webmanifest?v=3">
+<link rel="manifest" href="./manifest.webmanifest?v=4">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>تقويم</title>
 <style>
@@ -132,18 +132,12 @@ body {
 .day.pad { visibility: hidden; pointer-events: none; }
 .day.today { border-color: rgba(47, 111, 237, .6); }
 .day .num { display: block; }
-.day .tick {
-  position: absolute; top: 1px; inset-inline-start: 5px;
-  font-size: 9px; line-height: 1; font-weight: 700; color: #fff;
-  opacity: 0; transform: scale(.7);
-  transition: opacity .12s ease, transform .12s ease;
-}
-.day.has-time { padding-top: 5px; }
+.day .line { display: inline-flex; align-items: center; gap: 3px; }
+.day .tick { font-size: 9.5px; line-height: 1; font-weight: 700; color: #fff; }
 .day .tm { display: block; font-size: 9px; font-weight: 400; line-height: 1.15; color: rgba(255, 255, 255, .9); }
 .day.on { background: var(--green); border-color: transparent; color: #fff; }
-.day.on .tick { opacity: 1; transform: none; }
 .day.past { background: rgba(15, 143, 95, .13); border-color: rgba(15, 143, 95, .3); color: rgba(237, 243, 244, .62); cursor: default; }
-.day.past .tick { opacity: 1; transform: none; color: rgba(126, 226, 184, .75); }
+.day.past .tick { color: rgba(126, 226, 184, .8); }
 .day.past .tm { color: rgba(237, 243, 244, .45); }
 .day.past:active { transform: none; }
 
@@ -273,7 +267,7 @@ body.sheet-open { overflow: hidden; }
 </div>
 <script>
 (function () {
-  var BUILD = 3;
+  var BUILD = 4;
   var KEY = 'taqweem-v1';
   var TOTAL = 12;
   var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -481,6 +475,30 @@ body.sheet-open { overflow: hidden; }
     });
   }
 
+  function fillCell(el, d, marked, timeText) {
+    el.innerHTML = '';
+    var line = document.createElement('span');
+    line.className = 'line';
+    var num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = ar(d);
+    line.appendChild(num);
+    if (marked) {
+      var tick = document.createElement('span');
+      tick.className = 'tick';
+      tick.setAttribute('aria-hidden', 'true');
+      tick.textContent = '✓';
+      line.appendChild(tick);
+    }
+    el.appendChild(line);
+    if (timeText) {
+      var tm = document.createElement('span');
+      tm.className = 'tm';
+      tm.textContent = timeText;
+      el.appendChild(tm);
+    }
+  }
+
   function pastTimeFor(k) {
     for (var i = 0; i < state.subs.length; i++) {
       if (i === state.active) continue;
@@ -512,7 +530,6 @@ body.sheet-open { overflow: hidden; }
       if (on) cls += ' on';
       else if (past !== null) cls += ' past';
       if (k === tKey) cls += ' today';
-      if (on && time) cls += ' has-time';
       var label = fmtFull(k);
       if (on) label += '، حصة متسجلة' + (time ? ' الساعة ' + fmtTime(time) : '');
       else if (past !== null) label += '، من اشتراك سابق' + (past ? ' الساعة ' + fmtTime(past) : '');
@@ -523,17 +540,7 @@ body.sheet-open { overflow: hidden; }
         box.className = cls;
         box.setAttribute('role', 'gridcell');
         box.setAttribute('aria-label', label);
-        box.innerHTML = '<span class="tick" aria-hidden="true">✓</span>';
-        var num0 = document.createElement('span');
-        num0.className = 'num';
-        num0.textContent = ar(d);
-        box.appendChild(num0);
-        if (past) {
-          var tm0 = document.createElement('span');
-          tm0.className = 'tm';
-          tm0.textContent = fmtTime(past);
-          box.appendChild(tm0);
-        }
+        fillCell(box, d, true, past ? fmtTime(past) : '');
         daysEl.appendChild(box);
         continue;
       }
@@ -543,17 +550,7 @@ body.sheet-open { overflow: hidden; }
       btn.className = cls;
       btn.setAttribute('role', 'gridcell');
       btn.setAttribute('aria-label', label);
-      btn.innerHTML = '<span class="tick" aria-hidden="true">✓</span>';
-      var num = document.createElement('span');
-      num.className = 'num';
-      num.textContent = ar(d);
-      btn.appendChild(num);
-      if (time) {
-        var tm = document.createElement('span');
-        tm.className = 'tm';
-        tm.textContent = fmtTime(time);
-        btn.appendChild(tm);
-      }
+      fillCell(btn, d, on, time ? fmtTime(time) : '');
       attachDay(btn, k);
       daysEl.appendChild(btn);
     }
