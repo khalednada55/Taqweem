@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- taqweem build: v1 · 2026-12-29 · calendar + gym subscription (12 sessions) -->
+<!-- taqweem build: v2 · 2026-12-29 · calendar + gym subscription (12 sessions) -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1f26">
@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="تقويم">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="./manifest.webmanifest?v=1">
+<link rel="manifest" href="./manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>تقويم</title>
 <style>
@@ -181,6 +181,8 @@ body.sheet-open { overflow: hidden; }
 }
 .sheet-input:focus { outline: none; border-color: rgba(47, 111, 237, .75); box-shadow: 0 0 0 3px rgba(47, 111, 237, .18); }
 .sheet-hint { margin: 0; font-size: 12px; line-height: 1.6; color: var(--ink-2); }
+.sheet-warn { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
+.sheet-warn[hidden] { display: none; }
 .sheet-actions { display: flex; gap: 8px; margin-top: 4px; }
 .btn {
   flex: 1; min-height: 46px; border-radius: 14px;
@@ -258,6 +260,7 @@ body.sheet-open { overflow: hidden; }
           <label class="sheet-label" for="startInput">أول يوم في الاشتراك</label>
           <input class="sheet-input" id="startInput" type="date" min="2026-12-01" max="2027-12-31">
           <p class="sheet-hint" id="startHint"></p>
+          <p class="sheet-warn" id="startWarn" hidden>لو التاريخ مختلف عن الاشتراك الحالي، هيبدأ اشتراك جديد والقديم هيفضل محفوظ في التقويم.</p>
           <div class="sheet-actions">
             <button type="button" class="btn save" id="startSave">حفظ</button>
             <button type="button" class="btn cancel" id="startCancel">إلغاء</button>
@@ -269,7 +272,7 @@ body.sheet-open { overflow: hidden; }
 </div>
 <script>
 (function () {
-  var BUILD = 1;
+  var BUILD = 2;
   var KEY = 'taqweem-v1';
   var TOTAL = 12;
   var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -398,6 +401,7 @@ body.sheet-open { overflow: hidden; }
   var timeInput = document.getElementById('timeInput');
   var startInput = document.getElementById('startInput');
   var startHint = document.getElementById('startHint');
+  var startWarn = document.getElementById('startWarn');
   var noteTimer = null;
 
   function setNote(text) {
@@ -438,7 +442,7 @@ body.sheet-open { overflow: hidden; }
       subCount.innerHTML = 'اتعمل <b>' + ar(n) + '</b> من ' + ar(TOTAL) + ' · باقي ' + ar(left);
       subEdit.hidden = false;
       subNew.hidden = true;
-      subEdit.textContent = n > 0 ? 'اشتراك جديد' : 'تغيير';
+      subEdit.textContent = 'تغيير';
     }
     segs.innerHTML = '';
     for (var i = 0; i < TOTAL; i++) {
@@ -658,6 +662,7 @@ body.sheet-open { overflow: hidden; }
   function openStartSheet() {
     var s = activeSub();
     startInput.value = s ? s.start : todayKey();
+    startWarn.hidden = !(s && countOf(s) > 0);
     updateStartHint();
     sheetTitle.textContent = 'بداية الاشتراك';
     sheetSub.textContent = ar(TOTAL) + ' حصة';
